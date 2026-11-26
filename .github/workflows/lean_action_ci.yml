@@ -1,0 +1,81 @@
+name: Lean CI and dependency graph
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: grh
+          build: true
+
+      - name: Export dependency graph
+        if: github.ref == 'refs/heads/main'
+        working-directory: grh
+        run: lake exe tracker graph --all --metrics > "$RUNNER_TEMP/grh.json"
+
+      - name: Check out graph explorer
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@v5
+        with:
+          repository: bridgekat/tracker-graph-explorer
+          ref: f6457dc1b8d9a03336637808b9190bbe695d1908
+          path: .explorer
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .explorer/package-lock.json
+
+      - name: Build graph explorer
+        if: github.ref == 'refs/heads/main'
+        working-directory: .explorer
+        env:
+          TRACKER_GRAPH: ${{ runner.temp }}/grh.json
+        run: |
+          npm ci
+          npm run build
+          cp "$TRACKER_GRAPH" dist/grh.json
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .explorer/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
