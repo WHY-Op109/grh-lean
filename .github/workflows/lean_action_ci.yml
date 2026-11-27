@@ -1,4 +1,4 @@
-name: Lean CI and dependency graph
+name: Lean CI and documentation
 
 on:
   push:
@@ -28,13 +28,46 @@ jobs:
           lake-package-directory: grh
           build: true
 
-      - name: Export dependency graph
+      - name: Build API docs
+        id: api-docs
         if: github.ref == 'refs/heads/main'
+        working-directory: grh
+        run: |
+          doc_gen_revision=$(cut -d: -f2 lean-toolchain)
+          mkdir -p .lake/docbuild
+          cd .lake/docbuild
+          cat > lakefile.toml <<EOF
+          name = "docbuild"
+          reservoir = false
+          packagesDir = "../packages"
+
+          [[require]]
+          name = "doc-gen4"
+          git = "https://github.com/leanprover/doc-gen4"
+          rev = "$doc_gen_revision"
+
+          [[require]]
+          name = "GRH"
+          path = "../.."
+          EOF
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update --keep-toolchain GRH
+          # The docInfo facets include every module selected by the library globs.
+          lake build @GRH/Lib:docInfo @GRH/New:docInfo @GRH/+Statements:docInfo
+          # doc-gen4 has its own Main module. Give the project's Main precedence.
+          main_source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/grh/src/Main.lean"
+          lake env bash -c 'LEAN_PATH="$1:$LEAN_PATH" exec doc-gen4 single Main api-docs.db "$2"' \
+            _ "$PWD/../build/lib/lean" "$main_source"
+          lake exe doc-gen4 fromDb .lake/build/api-docs.db
+          mkdir -p "$RUNNER_TEMP/site"
+          mv .lake/build/doc "$RUNNER_TEMP/site/docs"
+
+      - name: Export dependency graph
+        if: steps.api-docs.outcome == 'success'
         working-directory: grh
         run: lake exe tracker graph --all --metrics > "$RUNNER_TEMP/grh.json"
 
       - name: Check out graph explorer
-        if: github.ref == 'refs/heads/main'
+        if: steps.api-docs.outcome == 'success'
         uses: actions/checkout@v5
         with:
           repository: bridgekat/tracker-graph-explorer
@@ -43,27 +76,29 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-node@v4
-        if: github.ref == 'refs/heads/main'
+        if: steps.api-docs.outcome == 'success'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: .explorer/package-lock.json
 
       - name: Build graph explorer
-        if: github.ref == 'refs/heads/main'
+        if: steps.api-docs.outcome == 'success'
         working-directory: .explorer
         env:
           TRACKER_GRAPH: ${{ runner.temp }}/grh.json
+          TRACKER_DOCS: docs
         run: |
           npm ci
           npm run build
-          cp "$TRACKER_GRAPH" dist/grh.json
+          cp dist/index.html "$RUNNER_TEMP/site/index.html"
+          cp "$TRACKER_GRAPH" "$RUNNER_TEMP/site/grh.json"
 
-      - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main'
+      - name: Upload combined site
+        if: steps.api-docs.outcome == 'success'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: .explorer/dist
+          path: ${{ runner.temp }}/site
 
   deploy:
     if: github.ref == 'refs/heads/main'

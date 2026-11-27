@@ -28,12 +28,15 @@ Needs Lean v4.35.0 and Mathlib at commit 56a00585. In either folder:
 A build takes one to two hours on 12 cores with 24 GB of memory (about
 85 minutes more if the Mathlib cache is missing).
 
-## Dependency graph
+## Dependency graph and API documentation
 
-The [interactive dependency graph](https://why-op109.github.io/grh-lean/) covers
-the readable edition. GitHub Actions builds `grh/` and publishes the explorer
-and [graph data with declaration metrics](https://why-op109.github.io/grh-lean/grh.json)
-on pushes to `main` and manual runs from `main`.
+GitHub Actions builds `grh/` and publishes the readable edition’s API docs,
+dependency graph, and declaration metrics on pushes to `main` and manual runs
+from `main`. The explorer links declarations to their API documentation.
+
+- [Interactive dependency graph](https://why-op109.github.io/grh-lean/)
+- [API documentation](https://why-op109.github.io/grh-lean/docs/)
+- [Graph data with declaration metrics](https://why-op109.github.io/grh-lean/grh.json)
 
 ## Status
 
