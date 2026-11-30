@@ -93,6 +93,26 @@ jobs:
           npm run build
           cp dist/index.html "$RUNNER_TEMP/site/index.html"
           cp "$TRACKER_GRAPH" "$RUNNER_TEMP/site/grh.json"
+          mkdir -p "$RUNNER_TEMP/site/workspace"
+          cp ../site/workspace/index.html ../site/workspace/grh-workspace.json.gz "$RUNNER_TEMP/site/workspace/"
+          env -u TRACKER_GRAPH -u TRACKER_DOCS npm run build
+          cp dist/index.html "$RUNNER_TEMP/site/workspace/explorer.html"
+
+      - name: Link to the workspace graph
+        if: steps.api-docs.outcome == 'success'
+        run: |
+          python3 - "$RUNNER_TEMP/site/index.html" <<'PYTHON'
+          import sys
+          from pathlib import Path
+
+          page = Path(sys.argv[1])
+          html = page.read_text()
+          prefix, mark, suffix = html.rpartition("</body>")
+          if not mark:
+              raise SystemExit("Explorer build is missing its closing body tag")
+          link = """<a href="workspace/" style="position:fixed;right:1rem;top:.65rem;z-index:50;padding:.35rem .65rem;border-radius:.35rem;background:#172a43;color:#fff;text-decoration:none;font:600 .88rem system-ui">Workspace graph</a>"""
+          page.write_text(prefix + link + mark + suffix)
+          PYTHON
 
       - name: Upload combined site
         if: steps.api-docs.outcome == 'success'
