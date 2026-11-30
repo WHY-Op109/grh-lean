@@ -34,9 +34,16 @@ GitHub Actions builds `grh/` and publishes the readable edition’s API docs,
 dependency graph, and declaration metrics on pushes to `main` and manual runs
 from `main`. The explorer links declarations to their API documentation.
 
+The workspace atlas maps every declaration of the build, not only GRH's: about
+505,000 points across GRH, Mathlib, Lean core and the other Lake packages.
+Select a point to see what it uses and what uses it, across packages, and
+follow those edges on the map.
+
 - [Interactive dependency graph](https://why-op109.github.io/grh-lean/)
+- [Workspace atlas](https://why-op109.github.io/grh-lean/workspace/)
 - [API documentation](https://why-op109.github.io/grh-lean/docs/)
 - [Graph data with declaration metrics](https://why-op109.github.io/grh-lean/grh.json)
+- [Workspace graph data](https://why-op109.github.io/grh-lean/workspace/grh-workspace.json.gz)
 
 ## Status
 
