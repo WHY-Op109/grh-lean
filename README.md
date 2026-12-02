@@ -34,10 +34,11 @@ GitHub Actions builds `grh/` and publishes the readable edition’s API docs,
 dependency graph, and declaration metrics on pushes to `main` and manual runs
 from `main`. The explorer links declarations to their API documentation.
 
-The workspace atlas maps every declaration of the build, not only GRH's: about
-505,000 points across GRH, Mathlib, Lean core and the other Lake packages.
-Select a point to see what it uses and what uses it, across packages, and
-follow those edges on the map.
+The workspace atlas is a star map of every declaration GRH has or needs: about
+125,000 stars across GRH, Mathlib, Lean core and the other Lake packages. The
+project declarations that `riemannHypothesis` uses form a river that flows to
+it. Their order, colours and brightness come from Lean's dependencies alone.
+Select a star to see what it uses and what uses it, across packages.
 
 - [Interactive dependency graph](https://why-op109.github.io/grh-lean/)
 - [Workspace atlas](https://why-op109.github.io/grh-lean/workspace/)

@@ -72,14 +72,14 @@ jobs:
         if: steps.api-docs.outcome == 'success'
         working-directory: grh
         shell: bash
-        run: lake exe tracker graph --workspace | gzip -6 > "$RUNNER_TEMP/grh-workspace.json.gz"
+        run: lake exe tracker graph --workspace --metrics | gzip -6 > "$RUNNER_TEMP/grh-workspace.json.gz"
 
       - name: Check out graph explorer
         if: steps.api-docs.outcome == 'success'
         uses: actions/checkout@v5
         with:
           repository: bridgekat/tracker-graph-explorer
-          ref: bcfa82a315aea25f3a4cdaaf12e6324c9d51df64
+          ref: 97deb6434e671a637a6924371f30b13d3f8b0250
           path: .explorer
           persist-credentials: false
 
@@ -102,13 +102,15 @@ jobs:
           cp dist/index.html "$RUNNER_TEMP/site/index.html"
           cp "$TRACKER_GRAPH" "$RUNNER_TEMP/site/grh.json"
 
-      # The atlas: one point per workspace declaration, with edges fetched on selection.
+      # The atlas: one star per declaration GRH has or needs, with edges fetched on selection.
+      # The main theorem is the first one in Comparator's configuration.
       # It is a directory of files that the page beside them reads as it needs them.
       - name: Build workspace atlas
         if: steps.api-docs.outcome == 'success'
         working-directory: .explorer
         run: |
-          npm run atlas -- "$RUNNER_TEMP/grh-workspace.json.gz" "$RUNNER_TEMP/site/workspace"
+          npm run atlas -- "$RUNNER_TEMP/grh-workspace.json.gz" "$RUNNER_TEMP/site/workspace" \
+            "$GITHUB_WORKSPACE/.github/atlas-titles.json" "$GITHUB_WORKSPACE/grh/comparator.json"
           cp "$RUNNER_TEMP/grh-workspace.json.gz" "$RUNNER_TEMP/site/workspace/"
 
       # Opens the atlas in headless Chrome and walks riemannHypothesis → RiemannHypothesis →
