@@ -17,11 +17,23 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      # Ubuntu lets the packaged Chrome use its sandbox, but not the runner's /usr/bin/chromium.
+      BROWSER: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v5
         with:
           submodules: recursive
           persist-credentials: false
+
+      # The atlas check near the end needs a browser with WebGL2. Find out now if there is none.
+      - name: Check the browser
+        if: github.ref == 'refs/heads/main'
+        run: |
+          timeout 120 "$BROWSER" --headless=new --user-data-dir="$(mktemp -d)" --no-first-run \
+            --enable-unsafe-swiftshader --ignore-gpu-blocklist --dump-dom \
+            "data:text/html,<script>document.write('webgl2 ' + !!document.createElement('canvas').getContext('webgl2'))</script>" \
+            | tee /dev/stderr | grep -q 'webgl2 true'
 
       - uses: leanprover/lean-action@v1
         with:
