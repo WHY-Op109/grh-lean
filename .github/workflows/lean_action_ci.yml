@@ -91,7 +91,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: bridgekat/tracker-graph-explorer
-          ref: 97deb6434e671a637a6924371f30b13d3f8b0250
+          ref: ec11ce843c7e7bc6dc8915889b88d4dac2c091e1
           path: .explorer
           persist-credentials: false
 
@@ -115,6 +115,8 @@ jobs:
           cp "$TRACKER_GRAPH" "$RUNNER_TEMP/site/grh.json"
 
       # The atlas: one star per declaration GRH has or needs, with edges fetched on selection.
+      # doc-gen4's index leaves instances out of the rankings, and "#docs" in the titles lets the
+      # pane of a star show its Lean declaration from the API docs beside the atlas.
       # The main theorem is the first one in Comparator's configuration.
       # It is a directory of files that the page beside them reads as it needs them.
       - name: Build workspace atlas
@@ -122,7 +124,8 @@ jobs:
         working-directory: .explorer
         run: |
           npm run atlas -- "$RUNNER_TEMP/grh-workspace.json.gz" "$RUNNER_TEMP/site/workspace" \
-            "$GITHUB_WORKSPACE/.github/atlas-titles.json" "$GITHUB_WORKSPACE/grh/comparator.json"
+            "$GITHUB_WORKSPACE/.github/atlas-titles.json" "$GITHUB_WORKSPACE/grh/comparator.json" \
+            "$RUNNER_TEMP/site/docs/declarations/declaration-data.bmp"
           cp "$RUNNER_TEMP/grh-workspace.json.gz" "$RUNNER_TEMP/site/workspace/"
 
       # Opens the atlas in headless Chrome and walks riemannHypothesis → RiemannHypothesis →

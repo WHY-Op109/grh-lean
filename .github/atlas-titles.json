@@ -1,4 +1,5 @@
 {
+  "#docs": "../docs/",
   "Main": "The final theorems",
   "Statements": "The statements",
   "New.Main": "From half-plane to critical line",
