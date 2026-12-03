@@ -91,7 +91,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: bridgekat/tracker-graph-explorer
-          ref: ec11ce843c7e7bc6dc8915889b88d4dac2c091e1
+          ref: b3276c59f5c733d5ad3b28510a261013f9c25e26
           path: .explorer
           persist-credentials: false
 
